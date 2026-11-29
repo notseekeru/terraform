@@ -18,6 +18,9 @@ mkdir -p /var/www/sesume
 cat > /usr/local/bin/sesume-dist-sync <<'SYNC'
 #!/bin/bash
 set -euo pipefail
+# aws s3 sync treats a file whose size is unchanged as current, and a build only rotates asset
+# hashes inside the HTML, so index.html alone never gets replaced. Copy it every run.
+aws s3 cp "s3://${bucket}/index.html" /var/www/sesume/index.html --region ${region}
 aws s3 sync s3://${bucket}/ /var/www/sesume --region ${region} --delete --exclude "bootstrap/*"
 chcon -R -t httpd_sys_content_t /var/www/sesume
 SYNC
