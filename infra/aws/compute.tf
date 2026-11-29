@@ -171,6 +171,7 @@ resource "aws_instance" "edge" {
     function_host = local.api_host
     domain        = var.domain
     vpc_cidr      = var.vpc_cidr
+    vpc_dns       = cidrhost(var.vpc_cidr, 2)
   }))
 
   user_data_replace_on_change = true

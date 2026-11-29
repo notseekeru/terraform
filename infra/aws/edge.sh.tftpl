@@ -109,7 +109,11 @@ server {
     }
 
     location /api/ {
-        proxy_pass https://${function_host};
+        # Lambda rotates the Function URL addresses and this instance has no IPv6 route, so resolve per
+        # request over IPv4 instead of pinning whatever DNS returned when nginx started.
+        resolver ${vpc_dns} valid=30s ipv6=off;
+        set $api_host ${function_host};
+        proxy_pass https://$api_host;
         proxy_http_version 1.1;
         proxy_set_header X-Forwarded-For $http_cf_connecting_ip;
         proxy_set_header X-Forwarded-Proto https;
